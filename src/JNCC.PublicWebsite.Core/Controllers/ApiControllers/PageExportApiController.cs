@@ -27,7 +27,8 @@ namespace JNCC.PublicWebsite.Core.Controllers.ApiControllers
             IUserService _userService = Services.UserService;
             
             var pages = _contentService.GetRootContent().SelectRecursive(c => c.Descendants());
-            var url = HttpContext.Current.Request.Url.Scheme + "://" + HttpContext.Current.Request.Url.GetHostAndPort();
+            //var url = HttpContext.Current.Request.Url.Scheme + "://" + HttpContext.Current.Request.Url.GetHostAndPort();
+            var url = "https://jncc.gov.uk";
 
             var formatted = pages.Select(p => new PageExportModel(p, _userService, Umbraco, url));
 
@@ -58,11 +59,12 @@ namespace JNCC.PublicWebsite.Core.Controllers.ApiControllers
             Author = model.GetCreatorProfile(userService)?.Name;
             DateCreated = model.CreateDate.ToString("dd/MM/yyyy HH:mm");
             LastUpdated = model.UpdateDate.ToString("dd/MM/yyyy HH:mm");
-            TemplateUsed = model.Template.Name;
+            TemplateUsed = model.Template?.Name ?? "Unknown";
 
             if (model.HasPublishedVersion)
             {
                 FrontendUrl = umbracoHelper.TypedContent(model.Id)?.UrlAbsolute();
+                FrontendUrl = FrontendUrl?.Replace("https://localhost:44350", url);
             }
 		}
 
